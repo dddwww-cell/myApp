@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axios와 Swiper 실습</title>
+
+    <!-- Swiper CSS -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+    >
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 50px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .swiper {
+            width: 600px;
+            max-width: 100%;
+            height: 400px;
+            background-color: white;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .swiper-slide {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .swiper-slide img {
+            width: 250px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .swiper-slide p {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .swiper-button-next,
+        .swiper-button-prev {
+            color: #438fc5;
+        }
+
+        .swiper-pagination-bullet-active {
+            background-color: #438fc5;
+        }
+
+        #loading {
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Axios API 이미지 슬라이더</h1>
+
+    <!-- Swiper 영역 -->
+    <div class="swiper mySwiper">
+
+        <!-- 슬라이드가 생성될 영역 -->
+        <div class="swiper-wrapper" id="slideWrapper">
+        </div>
+
+        <!-- 좌우 버튼 -->
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+
+        <!-- 페이지네이션 -->
+        <div class="swiper-pagination"></div>
+
+    </div>
+
+    <p id="loading">데이터를 불러오는 중입니다...</p>
+
+    <!-- Axios 라이브러리 -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <!-- Swiper 라이브러리 -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <script>
+
+        // 1. API에서 데이터 가져오기
+        axios.get('https://jsonplaceholder.typicode.com/photos?_limit=10')
+
+            .then(function(response) {
+
+                // 2. API 응답 데이터 저장
+                const photos = response.data;
+
+                // 슬라이드가 들어갈 영역 선택
+                const slideWrapper = document.getElementById('slideWrapper');
+
+                // 3. 데이터를 이용해 HTML 요소 생성
+                photos.forEach(function(photo) {
+
+                    const slide = document.createElement('div');
+
+                    slide.classList.add('swiper-slide');
+
+                    slide.innerHTML = `
+                        <img src="${photo.url}" alt="${photo.title}">
+
+                        <p>${photo.title}</p>
+                    `;
+
+                    // 생성한 슬라이드를 화면에 추가
+                    slideWrapper.appendChild(slide);
+
+                });
+
+                // 로딩 문구 제거
+                document.getElementById('loading').style.display = 'none';
+
+                // 4. 데이터 생성이 끝난 후 Swiper 실행
+                const swiper = new Swiper('.mySwiper', {
+
+                    // 슬라이드 방향
+                    direction: 'horizontal',
+
+                    // 한 번에 보여줄 슬라이드 개수
+                    slidesPerView: 1,
+
+                    // 슬라이드 간격
+                    spaceBetween: 20,
+
+                    // 좌우 이동 버튼
+                    navigation: {
+                        nextEl: '.swiper-button-next',
+                        prevEl: '.swiper-button-prev'
+                    },
+
+                    // 하단 페이지네이션
+                    pagination: {
+                        el: '.swiper-pagination',
+                        clickable: true
+                    },
+
+                    // 무한 반복
+                    loop: true
+
+                });
+
+            })
+
+            // 5. 오류 처리
+            .catch(function(error) {
+
+                console.error('데이터 가져오기 실패:', error);
+
+                document.getElementById('loading').innerText =
+                    '데이터를 불러오지 못했습니다.';
+
+            });
+
+    </script>
+
+</body>
+</html>
